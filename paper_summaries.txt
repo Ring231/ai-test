@@ -1,0 +1,218 @@
+﻿IACR ePrint 每日论文摘要 - 2026年7月29日
+
+========================================================================
+【UOV族在奇数特征域下的安全性分析：基于对称代数方法】
+  论文ID: 2025/1137
+  作者: Yi Jin, Yuansheng Pan, Xiaoou He, Boru Gong, Jintai Ding
+
+英文摘要:
+  UOV and its variants have been submitted to NIST's PQC Standardization Project.
+  And security analysis against UOV families (i.e., UOV and its variants) are typically
+  categorized into key-recovery attacks and forgery attacks, with the XL algorithm
+  serving as one of the most significant methods for mounting key-recovery attacks.
+  Recently, Lars Ran introduced a novel key-recovery attack against UOV families that
+  could be seen as an XL attack using exterior algebra; nevertheless, this new XL attack
+  is applicable only when the underlying (finite) field of UOV instances is of
+  characteristic $2$.
+
+  In this work, we address this limitation by generalizing Lars Ran's approach, and our
+  contributions are three-fold. First, we generalize the notion of exterior algebra and
+  propose the notion of reduced symmetric algebra over any field, which is essentially
+  symmetric algebra when the characteristic $p$ of the underlying field is $0$ and is
+  exterior algebra when $p=2$. Moreover, based upon the reduced symmetric algebra, we
+  propose a new XL attack against all UOV families: as a generalization of Lars Ran's
+  attack, our XL attack also works for those UOV instances with odd characteristic; for
+  instance, it works for those $12$ recommended QR-UOV instances submitted to NIST's PQC
+  Standardization Project, although its performance does not outperform those of the
+  existing key-recovery attacks. Finally, analysis on our XL attack reveals the
+  connection between the characteristic $p$ and the concrete hardness of UOV instances.
+
+中文简介:
+  本文推广了Lars Ran基于外代数的XL攻击方法，提出约化对称代数这一新概念，使其适用
+  于任意特征域上的UOV族，解决了原方法仅适用于特征2域的局限性。基于约化对称代数，
+  作者构造了对所有UOV变体均有效的XL密钥恢复攻击，可覆盖NIST PQC标准化项目中推荐的
+  12个QR-UOV实例。论文进一步揭示了域特征p与UOV实例具体安全性之间的内在联系，为后
+  量子签名方案的安全性评估提供了新的理论视角。
+
+========================================================================
+【FROST: 可搜索加密中搜索与结果模式的高效单轮混淆】
+  论文ID: 2026/1471
+  作者: Tung Le, Thang Hoang
+
+英文摘要:
+  Searchable Symmetric Encryption (SSE) enables data owners to securely store encrypted
+  data on untrusted cloud servers while retaining the ability to perform secure searches
+  and retrieve relevant documents. However, standard SSE schemes expose search patterns
+  (whether two queries are identical), and result patterns (which documents are
+  returned), making them susceptible to leakage-abuse attacks that can infer sensitive
+  information such as the queried keywords and/or document contents. While Oblivious RAM
+  (ORAM) and Private Information Retrieval (PIR) can hide these patterns, their high
+  computation and communication overhead often render them impractical for real-world
+  search workloads. A more efficient alternative is to obfuscate search and result
+  patterns using Differential Privacy (DP). Unfortunately, existing DP-based SSE schemes
+  either provide insufficient query privacy protection, or still incur substantial
+  performance overhead.
+  In this paper, we propose FROST, a novel differentially private SSE scheme that
+  efficiently obfuscates both search and result patterns, while providing strong
+  resilience against all known statistical leakage-abuse attacks. The core component of
+  FROST is our new rerandomized PIR (RePIR) scheme designed for private databases, which
+  allows server-side rerandomization of encrypted PIR query responses. In FROST, we also
+  introduce a novel method for applying DP noises to SSE for search result obfuscation
+  using only simple arithmetic operations. An important property of FROST is that it
+  requires only a single round of communication, with small user-side storage as an
+  additional benefit. We fully implemented FROST and conducted extensive experiments over
+  real-world datasets to rigorously assess its practical performance and resilience. Our
+  experiments showed that FROST not only effectively mitigates pattern-leakage attacks
+  while maintaining reasonable utility, but also achieves up to four orders of magnitude
+  faster keyword search and three orders of magnitude lower bandwidth overhead than prior
+  DP-based SSE schemes.
+
+中文简介:
+  本文提出FROST，一种基于差分隐私的可搜索对称加密方案，能够同时混淆搜索模式和结果
+  模式，抵御已知的统计性泄露滥用攻击。其核心创新为一个可重随机化的PIR方案（RePIR），
+  允许服务端对加密查询响应进行重随机化，且只需单轮通信。实验表明，FROST在保持合理
+  检索效用的同时，关键词搜索速度比已有差分隐私SSE方案快四个数量级，带宽开销降低三个
+  数量级。
+
+========================================================================
+【不需要半可信服务器的门限全同态加密】
+  论文ID: 2026/957
+  作者: Hiroki Okada, Tsuyoshi Takagi
+
+英文摘要:
+  Threshold fully homomorphic encryption (ThFHE) enables decryption by collecting
+  decryption shares from any T-out-of-N parties. A major drawback of previous ThFHE
+  schemes is that they require a super-polynomial modulus (or are subject to other
+  limitations), resulting in long ciphertexts, keys, and decryption shares. Passelègue
+  and Stehlé (Asiacrypt 2024) proposed a ThFHE scheme in which a semi-trusted server
+  rounds the input ciphertexts to produce polynomially short ciphertexts and sends them
+  to the parties, thereby making the rest of the decryption process efficient. Although
+  the input ciphertexts are still super-polynomially large, the communication cost of
+  sending them from the parties to the server can be reduced to polynomial size via the
+  transciphering technique; as a result, an entirely low-communication ThFHE is
+  achieved. However, if even a single party colludes with the server (contrary to the
+  assumption), the secret key can be efficiently recovered. Such a risky scenario would
+  be unsuitable for practical deployment.
+  In this paper, we tackle this issue. We propose two serverless ThFHE schemes with
+  polynomially short decryption shares. The core idea is to let the parties directly
+  round the decryption shares, rather than rely on the semi-trusted server to round the
+  ciphertexts. We can also achieve low-communication ThFHE by reducing the communication
+  required to send input ciphertexts to the parties to polynomial size via transciphering.
+  Our first scheme, based on binary coefficient linear secret sharing ({0,1}-LSS),
+  strictly improves upon Boneh et al. (CRYPTO 2018), achieving short decryption shares
+  without any trade-offs. Our second scheme, based on Shamir secret sharing, adapts the
+  technique of Okada and Takagi (Asiacrypt 2025) to eliminate the O(N^{4.3}) overhead in
+  share size of our first scheme, further reducing communication costs.
+
+中文简介:
+  现有门限全同态加密方案普遍依赖半可信服务器做密文舍入，但一旦有参与方与服务器合谋，
+  密钥即可被高效恢复。本文提出两种完全无服务器的ThFHE方案，让各参与方直接对解密份额
+  做舍入操作，消除了合谋风险。第一方案基于{0,1}-LSS严格改进了Boneh等人（CRYPTO 2018）
+  的工作，第二方案基于Shamir秘密共享进一步将份额大小开销从O(N^{4.3})降到多项式级别。
+
+========================================================================
+【Plain Model下无交互设置的多密钥全同态加密】
+  论文ID: 2026/322
+  作者: Seonhong Min, Jeongeun Park, Yongsoo Song
+
+英文摘要:
+  Multi-key fully homomorphic encryption (MKFHE) enables computation over encrypted data
+  under multiple different keys. Constructing MKFHE without any trusted or interactive
+  setup remains an open problem. In the context of MKFHE, a trusted setup is often
+  assumed to mean the use of a common random string (CRS).
+  In this paper, we present the first MKFHE scheme in the plain model (i.e., without any
+  trusted or interactive setup) based on the RLWE assumption. Specifically, we construct
+  a multi-key somewhat homomorphic encryption based on the RLWE assumption and extend it
+  to a multi-key variant of the Gentry-Sahai-Waters (GSW) scheme with a circular security
+  assumption. Our design yields a 2-round multi-party computation (MPC) in the plain
+  model against semi-honest adversaries. Moreover, it can be applied to transform existing
+  FHE schemes that rely on RGSW in their construction into a multi-key variant. We also
+  provide concrete conversions for widely-used FHE schemes, including BGV, BFV, CKKS,
+  FHEW, TFHE, and Carousel. Finally, we implement our scheme and present experimental
+  results for the expansion algorithm from a single-key ciphertext to a multi-key
+  ciphertext and the multi-key homomorphic multiplication algorithm.
+
+中文简介:
+  本文首次在Plain Model（无公共随机串/无交互设置）下基于RLWE假设构造了MKFHE方案，
+  解决了一个长期开放问题。方案给出了一种2轮半诚实安全MPC协议，并可系统性地将现有
+  主流FHE方案（BGV、BFV、CKKS、FHEW、TFHE、Carousel）转化为多密钥版本，论文还提供
+  了完整的实现与实验数据，验证了单密钥密文到多密钥密文的扩展算法效能。
+
+========================================================================
+【ELLMo: 面向Transformer的打包与深度感知加密推理】
+  论文ID: 2026/198
+  作者: Seyda Nur Guzelhan, Lohit Daksha, Carlos Agulló Domingo, Gilbert Jonatan,
+        John Kim, Jose L. Abellan, David Kaeli, Ajay Joshi
+
+英文摘要:
+  Cloud-based Large Language Model (LLM) inference processes sensitive user inputs, yet
+  current deployments offer limited confidentiality guarantees. Fully Homomorphic
+  Encryption (FHE) can provide strong privacy, but it clashes with transformer
+  architectures, where rigid ciphertext packing demands expensive rotations, and deep
+  polynomial circuits for nonlinearities necessitate costly bootstrapping. Although
+  recent work has reported promising speed-ups, maintaining model accuracy is a
+  challenge. We address these issues with ELLMo, a packing- and depth-aware encrypted
+  transformer design. ELLMo introduces a novel matrix multiplication algorithm to reduce
+  the ciphertext rotations. Further, head-split and merge steps are fused into this new
+  algorithm at no additional cost. To reduce the depth of nonlinear layers, our
+  contributions, Statistical-max Softmax and DelayNorm, help bypass deep comparison
+  trees and homomorphic divisions to reduce bootstrapping by up to 46%. On encrypted
+  BERT-Tiny, ELLMo achieves a 1.4x speedup over state-of-the-art baselines with
+  0-1.5% accuracy loss across SST-2, MRPC, and RTE downstream tasks.
+
+中文简介:
+  ELLMo针对全同态加密下Transformer推理的性能瓶颈，提出了"打包感知"与"深度感知"联合
+  优化方案。其新型矩阵乘法算法可减少密文旋转操作，并零开销融合了attention的多头拆分
+  与合并步骤。在非线性层，Statistical-max Softmax和DelayNorm绕过了深层比较树与同态
+  除法，将Bootstrapping开销降低46%。在加密BERT-Tiny上实现1.4倍加速，下游任务准确率
+  损失仅为0-1.5%，在性能与精度之间取得了良好的平衡。
+
+========================================================================
+【P≠NP的证明（抗线性和差分攻击的新型对称加密算法）】
+  论文ID: 2025/445
+  作者: Gao Ming
+
+英文摘要:
+  P vs NP problem is the most important unresolved problem in the field of computational
+  complexity. Its impact has penetrated into all aspects of algorithm design, especially
+  in the field of cryptography. The security of cryptographic algorithms based on short
+  keys depends on whether P is equal to NP.
+  In this paper, we innovatively propose a new encoding mechanism and develop a novel
+  block symmetric encryption algorithm, which be named Eagle, whose encryption and
+  decryption can be completed in linear time. The key consists of 6 variables, for the
+  attacker, in the case when only the plaintext-ciphertext correspondence is known, the
+  problem of cracking the key is equivalent to solving a system of equations about six
+  unknown variables. The computational complexity of verifying two variables should not
+  be lower than the computational complexity of enumerating any intermediate unknown
+  variable whose number of possible values is exponentially to the length of the key,
+  thus proving that the computational complexity of verifying two variables is
+  exponential. Due to the computational complexity satisfying the condition of
+  "complexity of cracking the key = complexity of solving the six variables >= complexity
+  of solving the two variables >= complexity of verifying the two variables", thus the
+  computational complexity of cracking the key is at least exponential, So the decryption
+  is a one-way function, and according to "the existence of one-way function means
+  P!=NP", thus solving the unsolved problem of P vs NP.
+  In addition, this paper delves into the underlying mathematical laws of this new
+  encoding mechanism, and develops a right multiplication operation to binary. Based on
+  this right multiplication operation, we further constructed a nonlinear operation and
+  designed another block symmetric encryption algorithm, which be named Eagle*. The key
+  of Eagle* is composed of three independent variables. Given any plaintext ciphertext
+  correspondences, the problem of verifying any two variables in the key is equivalent to
+  solving a system of quintic equations. Based on the conclusion that there are no
+  algebraic solutions to quintic equations, we assert that there is no fast algorithm to
+  verify any two variables, and thus the computational complexity of cracking the key is
+  equal to the computational complexity of completely exhausting the three variables. In
+  addition, we conducted an in-depth analysis that without cracking the key, it is not
+  possible to directly decrypt new ciphertext by simply collecting a large number of
+  ciphertext plaintext correspondences. Due to the fact that ciphertext consists of two
+  parts, one part is a completely randomly generated random number, while the other small
+  part is calculated using plaintext, algorithms, and random numbers, and its distribution
+  is also completely random, thus Eagle* is resistant to all forms of linear and
+  differential attacks.
+
+中文简介:
+  本文提出一种新型编码机制及基于该机制的分组对称加密算法Eagle，加解密仅需线性时间。
+  论证了在仅知明文-密文对应的情况下，破译密钥的计算复杂度至少为指数级，进而得出加
+  密函数为单向函数从而P≠NP的结论。此外，进一步构建了基于二进制右乘运算的非线性操作，
+  设计了Eagle*算法，基于五次方程无代数解的事实断言无快速验证算法，并证明该方案可抵
+  抗所有形式的线性攻击和差分攻击。

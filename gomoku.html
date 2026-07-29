@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋</title>
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --panel-bg: #16213e;
+            --text: #e0e0e0;
+            --accent: #e8b86d;
+            --board-bg: #d4a057;
+            --board-line: #5d3a1a;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .app {
+            background: var(--panel-bg);
+            border-radius: 20px;
+            padding: 32px 40px;
+            box-shadow: 0 20px 60px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header {
+            text-align: center;
+        }
+
+        .header h1 {
+            color: var(--accent);
+            font-size: 28px;
+            letter-spacing: 6px;
+            font-weight: 700;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 12px 24px;
+        }
+
+        .player-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 18px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .player-indicator.active {
+            border-color: var(--accent);
+            background: rgba(232, 184, 109, 0.15);
+            box-shadow: 0 0 16px rgba(232, 184, 109, 0.25);
+        }
+
+        .stone-preview {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+        }
+
+        .stone-preview.black {
+            background: radial-gradient(circle at 35% 35%, #555, #111 60%, #000);
+        }
+
+        .stone-preview.white {
+            background: radial-gradient(circle at 35% 35%, #fff, #ccc 60%, #999);
+            border: 1px solid #bbb;
+        }
+
+        .player-label {
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .vs {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            cursor: pointer;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .announcement-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 16px;
+            border-radius: 8px;
+        }
+
+        .announcement-overlay.show {
+            display: flex;
+        }
+
+        .announcement-text {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .announcement-text.black-win {
+            color: #222;
+        }
+
+        .announcement-text.white-win {
+            color: #fff;
+        }
+
+        .controls {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.25s ease;
+            outline: none;
+        }
+
+        .btn-restart {
+            background: var(--accent);
+            color: #1a1a2e;
+        }
+
+        .btn-restart:hover {
+            background: #f0c97a;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(232, 184, 109, 0.35);
+        }
+
+        .btn-restart:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        .btn-undo {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+        }
+
+        .btn-undo:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .move-count {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <h1>五 子 棋</h1>
+        </div>
+
+        <div class="status-bar">
+            <div class="player-indicator active" id="blackIndicator">
+                <div class="stone-preview black"></div>
+                <span class="player-label">黑方</span>
+            </div>
+            <span class="vs">VS</span>
+            <div class="player-indicator" id="whiteIndicator">
+                <div class="stone-preview white"></div>
+                <span class="player-label">白方</span>
+            </div>
+            <span class="move-count" id="moveCount">第 1 手</span>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasWrapper">
+            <canvas id="boardCanvas"></canvas>
+            <div class="announcement-overlay" id="overlay">
+                <div class="announcement-text" id="announcementText"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-undo" id="btnUndo" title="悔棋">⟲ 悔棋</button>
+            <button class="btn btn-restart" id="btnRestart">🔄 新的一局</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const BOARD_SIZE = 15;
+            const CELL_SIZE = 36;
+            const PADDING = 28;
+            const STONE_RADIUS = 15;
+
+            const canvas = document.getElementById('boardCanvas');
+            const ctx = canvas.getContext('2d');
+            const wrapper = document.getElementById('canvasWrapper');
+            const overlay = document.getElementById('overlay');
+            const announcementText = document.getElementById('announcementText');
+            const blackIndicator = document.getElementById('blackIndicator');
+            const whiteIndicator = document.getElementById('whiteIndicator');
+            const moveCountEl = document.getElementById('moveCount');
+            const btnRestart = document.getElementById('btnRestart');
+            const btnUndo = document.getElementById('btnUndo');
+
+            const canvasSize = CELL_SIZE * (BOARD_SIZE - 1) + PADDING * 2;
+            canvas.width = canvasSize;
+            canvas.height = canvasSize;
+            canvas.style.width = canvasSize + 'px';
+            canvas.style.height = canvasSize + 'px';
+
+            let grid = [];
+            let currentPlayer = 'black';
+            let gameOver = false;
+            let moveHistory = [];
+            let hoverPos = null;
+
+            function initGrid() {
+                grid = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
+                currentPlayer = 'black';
+                gameOver = false;
+                moveHistory = [];
+                hoverPos = null;
+                overlay.classList.remove('show');
+                updateIndicators();
+                updateMoveCount();
+                drawBoard();
+            }
+
+            function updateIndicators() {
+                if (gameOver) {
+                    blackIndicator.classList.remove('active');
+                    whiteIndicator.classList.remove('active');
+                    return;
+                }
+                if (currentPlayer === 'black') {
+                    blackIndicator.classList.add('active');
+                    whiteIndicator.classList.remove('active');
+                } else {
+                    whiteIndicator.classList.add('active');
+                    blackIndicator.classList.remove('active');
+                }
+            }
+
+            function updateMoveCount() {
+                moveCountEl.textContent = gameOver ? '已结束' : `第 ${moveHistory.length + 1} 手`;
+            }
+
+            function drawBoard() {
+                ctx.clearRect(0, 0, canvasSize, canvasSize);
+
+                // Board background
+                ctx.fillStyle = '#d4a057';
+                ctx.beginPath();
+                ctx.roundRect(0, 0, canvasSize, canvasSize, 8);
+                ctx.fill();
+
+                // Wood texture lines (subtle)
+                ctx.strokeStyle = 'rgba(139, 90, 43, 0.13)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < BOARD_SIZE; i++) {
+                    const y = PADDING + i * CELL_SIZE;
+                    ctx.beginPath();
+                    ctx.moveTo(PADDING, y);
+                    ctx.lineTo(PADDING + (BOARD_SIZE - 1) * CELL_SIZE, y);
+                    ctx.stroke();
+                }
+
+                // Grid lines
+                ctx.strokeStyle = '#5d3a1a';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < BOARD_SIZE; i++) {
+                    const pos = PADDING + i * CELL_SIZE;
+                    ctx.beginPath();
+                    ctx.moveTo(PADDING, pos);
+                    ctx.lineTo(PADDING + (BOARD_SIZE - 1) * CELL_SIZE, pos);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(pos, PADDING);
+                    ctx.lineTo(pos, PADDING + (BOARD_SIZE - 1) * CELL_SIZE);
+                    ctx.stroke();
+                }
+
+                // Star points (天元 + 星位)
+                const starPoints = [
+                    [3, 3], [3, 7], [3, 11],
+                    [7, 3], [7, 7], [7, 11],
+                    [11, 3], [11, 7], [11, 11]
+                ];
+                ctx.fillStyle = '#5d3a1a';
+                for (const [r, c] of starPoints) {
+                    ctx.beginPath();
+                    ctx.arc(PADDING + c * CELL_SIZE, PADDING + r * CELL_SIZE, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Stones
+                for (let r = 0; r < BOARD_SIZE; r++) {
+                    for (let c = 0; c < BOARD_SIZE; c++) {
+                        if (grid[r][c]) {
+                            drawStone(r, c, grid[r][c]);
+                        }
+                    }
+                }
+
+                // Highlight last move
+                if (moveHistory.length > 0) {
+                    const last = moveHistory[moveHistory.length - 1];
+                    const lx = PADDING + last.col * CELL_SIZE;
+                    const ly = PADDING + last.row * CELL_SIZE;
+                    ctx.strokeStyle = '#ff4444';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, STONE_RADIUS + 2, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Hover preview
+                if (hoverPos && !gameOver && !grid[hoverPos.row][hoverPos.col]) {
+                    const hx = PADDING + hoverPos.col * CELL_SIZE;
+                    const hy = PADDING + hoverPos.row * CELL_SIZE;
+                    ctx.globalAlpha = 0.45;
+                    drawStoneAt(hx, hy, currentPlayer);
+                    ctx.globalAlpha = 1;
+                }
+
+                // Column/Row labels
+                ctx.fillStyle = '#5d3a1a';
+                ctx.font = '10px "Segoe UI", "PingFang SC", "Microsoft YaHei"';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                for (let i = 0; i < BOARD_SIZE; i++) {
+                    ctx.fillText(letters[i], PADDING + i * CELL_SIZE, PADDING - 16);
+                    ctx.fillText(i + 1, PADDING - 16, PADDING + i * CELL_SIZE);
+                }
+            }
+
+            function drawStone(row, col, player) {
+                const x = PADDING + col * CELL_SIZE;
+                const y = PADDING + row * CELL_SIZE;
+                drawStoneAt(x, y, player);
+            }
+
+            function drawStoneAt(x, y, player) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(x, y, STONE_RADIUS, 0, Math.PI * 2);
+
+                if (player === 'black') {
+                    const gradient = ctx.createRadialGradient(x - 4, y - 4, 1, x, y, STONE_RADIUS);
+                    gradient.addColorStop(0, '#555');
+                    gradient.addColorStop(0.6, '#1a1a1a');
+                    gradient.addColorStop(1, '#000');
+                    ctx.fillStyle = gradient;
+                } else {
+                    const gradient = ctx.createRadialGradient(x - 4, y - 4, 1, x, y, STONE_RADIUS);
+                    gradient.addColorStop(0, '#fff');
+                    gradient.addColorStop(0.5, '#f0f0f0');
+                    gradient.addColorStop(1, '#aaa');
+                    ctx.fillStyle = gradient;
+                }
+
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function getBoardPos(mouseX, mouseY) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvasSize / rect.width;
+                const scaleY = canvasSize / rect.height;
+                const x = (mouseX - rect.left) * scaleX - PADDING;
+                const y = (mouseY - rect.top) * scaleY - PADDING;
+                const col = Math.round(x / CELL_SIZE);
+                const row = Math.round(y / CELL_SIZE);
+
+                const dx = x - col * CELL_SIZE;
+                const dy = y - row * CELL_SIZE;
+                if (Math.abs(dx) > STONE_RADIUS || Math.abs(dy) > STONE_RADIUS) return null;
+                if (row < 0 || row >= BOARD_SIZE || col < 0 || col >= BOARD_SIZE) return null;
+
+                return { row, col };
+            }
+
+            function placeStone(row, col) {
+                grid[row][col] = currentPlayer;
+                moveHistory.push({ row, col, player: currentPlayer });
+
+                drawBoard();
+
+                if (checkWin(row, col, currentPlayer)) {
+                    gameOver = true;
+                    updateIndicators();
+                    updateMoveCount();
+                    announceWinner(currentPlayer);
+                    return;
+                }
+
+                if (moveHistory.length === BOARD_SIZE * BOARD_SIZE) {
+                    gameOver = true;
+                    updateIndicators();
+                    updateMoveCount();
+                    announceDraw();
+                    return;
+                }
+
+                currentPlayer = currentPlayer === 'black' ? 'white' : 'black';
+                updateIndicators();
+                updateMoveCount();
+            }
+
+            function checkWin(row, col, player) {
+                const directions = [
+                    [0, 1],   // horizontal
+                    [1, 0],   // vertical
+                    [1, 1],   // diagonal \
+                    [1, -1]   // diagonal /
+                ];
+
+                for (const [dr, dc] of directions) {
+                    let count = 1;
+                    for (let i = 1; i < 5; i++) {
+                        const r = row + dr * i;
+                        const c = col + dc * i;
+                        if (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && grid[r][c] === player) {
+                            count++;
+                        } else break;
+                    }
+                    for (let i = 1; i < 5; i++) {
+                        const r = row - dr * i;
+                        const c = col - dc * i;
+                        if (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && grid[r][c] === player) {
+                            count++;
+                        } else break;
+                    }
+                    if (count >= 5) return true;
+                }
+                return false;
+            }
+
+            function announceWinner(player) {
+                announcementText.textContent = player === 'black' ? '🏆 黑方胜！' : '🏆 白方胜！';
+                announcementText.className = 'announcement-text ' + (player === 'black' ? 'black-win' : 'white-win');
+                overlay.classList.add('show');
+            }
+
+            function announceDraw() {
+                announcementText.textContent = '🤝 平局';
+                announcementText.className = 'announcement-text';
+                announcementText.style.color = '#e8b86d';
+                overlay.classList.add('show');
+            }
+
+            function undoMove() {
+                if (gameOver || moveHistory.length === 0) return;
+                const last = moveHistory.pop();
+                grid[last.row][last.col] = null;
+                currentPlayer = last.player;
+                drawBoard();
+                updateIndicators();
+                updateMoveCount();
+            }
+
+            // ---- Event Listeners ----
+
+            canvas.addEventListener('click', (e) => {
+                if (gameOver) return;
+                const pos = getBoardPos(e.clientX, e.clientY);
+                if (!pos) return;
+                if (grid[pos.row][pos.col]) return;
+                placeStone(pos.row, pos.col);
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                const pos = getBoardPos(e.clientX, e.clientY);
+                if (pos && !grid[pos.row][pos.col] && !gameOver) {
+                    if (!hoverPos || hoverPos.row !== pos.row || hoverPos.col !== pos.col) {
+                        hoverPos = pos;
+                        drawBoard();
+                    }
+                } else if (hoverPos) {
+                    hoverPos = null;
+                    drawBoard();
+                }
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                if (hoverPos) {
+                    hoverPos = null;
+                    drawBoard();
+                }
+            });
+
+            overlay.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+
+            btnRestart.addEventListener('click', () => {
+                initGrid();
+            });
+
+            btnUndo.addEventListener('click', () => {
+                undoMove();
+            });
+
+            // ---- Initialize ----
+            initGrid();
+        })();
+    </script>
+</body>
+</html>

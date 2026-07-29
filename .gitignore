@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Downloaded PDFs
+iacr_papers/
+
+# Test files
+_test_dl.py
+
+# State files (session-specific)
+iacr_state.json
+
+# Temporary HTML pages
+page_*.html
